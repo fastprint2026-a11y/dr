@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binance Futures Style - Daily Scalping Analyzer</title>
+
+<!-- Lightweight Charts -->
+<script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+
+<style>
+:root {
+  --bg-primary: #0b0e11;
+  --bg-secondary: #161a1e;
+  --bg-tertiary: #1e2329;
+  --bg-card: #1e2329;
+  --bg-hover: #2b3139;
+  --border: #2b3139;
+  --border-light: #474d57;
+  --text-primary: #eaecef;
+  --text-secondary: #b7bdc6;
+  --text-muted: #848e9c;
+  --accent-green: #02c076;
+  --accent-red: #f84960;
+  --accent-yellow: #fcd535;
+  --accent-blue: #1890ff;
+  --accent-orange: #ff8c00;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Header - Binance Style */
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent-yellow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 24px;
+}
+
+.nav-tab {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.nav-tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-yellow);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.status-dot.active {
+  background: var(--accent-green);
+  animation: pulse 2s infinite;
+}
+
+.status-dot.error {
+  background: var(--accent-red);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Main Layout */
+.main-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr 350px;
+  height: calc(100vh - 60px);
+}
+
+@media (max-width: 1400px) {
+  .main-layout {
+    grid-template-columns: 280px 1fr;
+  }
+  .right-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+  .left-panel {
+    display: none;
+  }
+}
+
+/* Left Panel - Controls */
+.left-panel {
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.panel-section {
+  margin-bottom: 24px;
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.form-input:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 0 2px rgba(252, 213, 53, 0.2);
+}
+
+.btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent-yellow);
+  color: var(--bg-primary);
+}
+
+.btn-primary:hover {
+  background: #e6c02f;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-hover);
+}
+
+.btn-danger {
+  background: var(--accent-red);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #e63946;
+}
+
+.btn-success {
+  background: var(--accent-green);
+  color: white;
+}
+
+.btn-success:hover {
+  background: #029f6b;
+}
+
+.btn-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.btn-group .btn {
+  flex: 1;
+}
+
+/* Scalping Settings */
+.scalping-settings {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.scalping-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-green);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scalping-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Toggle Switches */
+.toggle-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.toggle-switch.active {
+  background: var(--accent-green);
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.toggle-switch.active::after {
+  transform: translateX(16px);
+}
+
+/* Center Panel - Chart & Signals */
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+}
+
+.chart-header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chart-symbol {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.chart-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.chart-btn {
+  padding: 6px 12px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chart-btn:hover, .chart-btn.active {
+  background: var(--accent-yellow);
+  color: var(--bg-primary);
+  border-color: var(--accent-yellow);
+}
+
+.chart-container {
+  flex: 1;
+  position: relative;
+  background: var(--bg-primary);
+}
+
+#chart {
+  width: 100%;
+  height: 100%;
+}
+
+/* Signals List */
+.signals-section {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  height: 300px;
+  overflow-y: auto;
+}
+
+.signals-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+  z-index: 10;
+}
+
+.signals-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.signals-filters {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-input {
+  width: 150px;
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.filter-select {
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.signals-list {
+  padding: 8px;
+}
+
+/* Signal Card - Binance Style */
+.signal-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.signal-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-light);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+}
+
+.signal-card.golden {
+  border-left: 3px solid var(--accent-yellow);
+  background: linear-gradient(90deg, rgba(252, 213, 53, 0.05) 0%, var(--bg-tertiary) 100%);
+}
+
+.signal-card.ultra-golden {
+  border-left: 3px solid var(--accent-yellow);
+  background: linear-gradient(90deg, rgba(252, 213, 53, 0.1) 0%, var(--bg-tertiary) 100%);
+  box-shadow: 0 0 20px rgba(252, 213, 53, 0.2);
+}
+
+.signal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.signal-symbol {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signal-badges {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.badge {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge.long {
+  background: var(--accent-green);
+  color: white;
+}
+
+.badge.short {
+  background: var(--accent-red);
+  color: white;
+}
+
+.badge.golden {
+  background: var(--accent-yellow);
+  color: var(--bg-primary);
+}
+
+.badge.ultra-golden {
+  background: linear-gradient(45deg, var(--accent-yellow), var(--accent-orange));
+  color: var(--bg-primary);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Signal Info Grid */
+.signal-info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.info-item {
+  text-align: center;
+}
+
+.info-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.info-value.price {
+  color: var(--accent-yellow);
+}
+
+.info-value.positive {
+  color: var(--accent-green);
+}
+
+.info-value.negative {
+  color: var(--accent-red);
+}
+
+/* Scalping Info */
+.scalping-info {
+  background: rgba(2, 192, 118, 0.1);
+  border: 1px solid rgba(2, 192, 118, 0.2);
+  border-radius: 4px;
+  padding: 8px;
+  margin: 8px 0;
+}
+
+.scalping-title-small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-green);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scalping-grid-small {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  font-size: 11px;
+}
+
+.scalping-item {
+  text-align: center;
+}
+
+.scalping-label {
+  color: var(--text-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.scalping-value {
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.leverage-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(2, 192, 118, 0.2);
+}
+
+.leverage-item {
+  text-align: center;
+  flex: 1;
+}
+
+.leverage-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.leverage-value {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.leverage-safe {
+  color: var(--accent-green);
+}
+
+.leverage-recommended {
+  color: var(--accent-yellow);
+}
+
+/* Right Panel - Analysis */
+.right-panel {
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.analysis-section {
+  margin-bottom: 24px;
+}
+
+.analysis-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  text-align: center;
+}
+
+.kpi-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.kpi-value.golden {
+  color: var(--accent-yellow);
+}
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Market Overview */
+.market-overview {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.market-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.market-item:last-child {
+  border-bottom: none;
+}
+
+.market-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.market-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Log Section */
+.log-section {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  max-height: 200px;
+  overflow-y: auto;
+  color: var(--text-secondary);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .header {
+    padding: 8px 12px;
+  }
+  
+  .header-left {
+    gap: 16px;
+  }
+  
+  .nav-tabs {
+    gap: 16px;
+  }
+  
+  .main-layout {
+    grid-template-columns: 1fr;
+    height: calc(100vh - 50px);
+  }
+  
+  .left-panel, .right-panel {
+    display: none;
+  }
+  
+  .signals-section {
+    height: 250px;
+  }
+  
+  .signal-info {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .scalping-grid-small {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-light);
+}
+
+/* Loading Animation */
+.loading {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  border-top-color: var(--accent-yellow);
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Notification */
+.notification {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-hover);
+  z-index: 1000;
+  animation: slideIn 0.3s ease;
+  max-width: 350px;
+}
+
+.notification.success {
+  border-left: 3px solid var(--accent-green);
+}
+
+.notification.error {
+  border-left: 3px solid var(--accent-red);
+}
+
+.notification.golden {
+  border-left: 3px solid var(--accent-yellow);
+  background: linear-gradient(90deg, rgba(252, 213, 53, 0.1) 0%, var(--bg-tertiary) 100%);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 6px 8px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Winrate Display */
+.winrate-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+.winrate-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: white;
+}
+
+.winrate-circle.excellent {
+  background: var(--accent-green);
+}
+
+.winrate-circle.good {
+  background: var(--accent-blue);
+}
+
+.winrate-circle.average {
+  background: var(--accent-orange);
+}
+
+.winrate-circle.poor {
+  background: var(--accent-red);
+}
+
+.winrate-circle.new {
+  background: var(--text-muted);
+}
+
+.winrate-stats {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        ⚡ Binance Futures Style Scalping Analyzer
+      </div>
+      <nav class="nav-tabs">
+        <a href="#" class="nav-tab active">Scalping</a>
+        <a href="#" class="nav-tab">Analysis</a>
+        <a href="#" class="nav-tab">Settings</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Ready for Scalping</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+    <!-- Left Panel - Controls -->
+    <div class="left-panel">
+      <!-- Scalping Configuration -->
+      <div class="panel-section">
+        <div class="panel-title">⚡ Scalping Settings</div>
+        <div class="scalping-settings">
+          <div class="scalping-title">🎯 Daily Scalping (3-7 Hours)</div>
+          <div class="scalping-grid">
+            <div class="form-group">
+              <label class="form-label">Primary TF</label>
+              <select id="primaryTf" class="form-select">
+                <option value="5m" selected>5 Minutes</option>
+                <option value="15m">15 Minutes</option>
+                <option value="30m">30 Minutes</option>
+                <option value="1h">1 Hour</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm TF</label>
+              <select id="confirmTf" class="form-select">
+                <option value="15m" selected>15 Minutes</option>
+                <option value="30m">30 Minutes</option>
+                <option value="1h">1 Hour</option>
+                <option value="4h">4 Hours</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Scalping Mode</label>
+            <select id="scalpingMode" class="form-select">
+              <option value="aggressive" selected>Aggressive (3-5h)</option>
+              <option value="moderate">Moderate (4-6h)</option>
+              <option value="conservative">Conservative (5-7h)</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Max Leverage</label>
+            <select id="maxLeverage" class="form-select">
+              <option value="10">10x (Safe)</option>
+              <option value="20" selected>20x (Moderate)</option>
+              <option value="50">50x (Aggressive)</option>
+              <option value="100">100x (Expert)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Filters -->
+      <div class="panel-section">
+        <div class="panel-title">🔍 Market Filters</div>
+        <div class="form-group">
+          <label class="form-label">Market Type</label>
+          <select id="marketFilter" class="form-select">
+            <option value="all">All Markets</option>
+            <option value="trending" selected>Trending Only</option>
+            <option value="breakout">Breakout Setups</option>
+            <option value="high-vol">High Volume</option>
+            <option value="scalping-ready">Scalping Ready</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Min Volume (24h)</label>
+          <input id="minVolume" type="number" class="form-input" value="50000000" step="10000000">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Top N Coins</label>
+          <input id="topN" type="number" class="form-input" value="30" min="10" max="100">
+        </div>
+      </div>
+
+      <!-- Pattern Settings -->
+      <div class="panel-section">
+        <div class="panel-title">📊 Pattern Settings</div>
+        <div class="form-group">
+          <label class="form-label">Golden Threshold</label>
+          <input id="goldenThreshold" type="number" class="form-input" value="3" min="2" max="8">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Min Confluence</label>
+          <input id="minConfluence" type="number" class="form-input" value="5" min="3" max="15">
+        </div>
+        
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-switch active" data-toggle="goldenCross"></div>
+            <span>Golden Cross</span>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-switch active" data-toggle="goldenPocket"></div>
+            <span>Golden Pocket</span>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-switch active" data-toggle="volumeFilter"></div>
+            <span>Volume Filter</span>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-switch active" data-toggle="adxFilter"></div>
+            <span>ADX Filter</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="panel-section">
+        <div class="btn-group">
+          <button id="startBtn" class="btn btn-primary">🚀 Start Scalping</button>
+          <button id="stopBtn" class="btn btn-secondary">⏹️ Stop</button>
+        </div>
+        <div class="btn-group">
+          <button id="exportBtn" class="btn btn-secondary">📊 Export</button>
+          <button id="clearBtn" class="btn btn-danger">🗑️ Clear</button>
+        </div>
+      </div>
+
+      <!-- Log Section -->
+      <div class="panel-section">
+        <div class="panel-title">📝 Activity Log</div>
+        <div id="log" class="log-section"></div>
+      </div>
+    </div>
+
+    <!-- Center Panel - Chart & Signals -->
+    <div class="center-panel">
+      <!-- Chart Header -->
+      <div class="chart-header">
+        <div class="chart-symbol" id="chartSymbol">Select a coin to view chart</div>
+        <div class="chart-controls">
+          <button class="chart-btn active" data-tf="5m">5m</button>
+          <button class="chart-btn" data-tf="15m">15m</button>
+          <button class="chart-btn" data-tf="30m">30m</button>
+          <button class="chart-btn" data-tf="1h">1h</button>
+          <button class="chart-btn" id="fullscreenBtn">⛶</button>
+        </div>
+      </div>
+
+      <!-- Chart Container -->
+      <div class="chart-container">
+        <div id="chart"></div>
+      </div>
+
+      <!-- Signals Section -->
+      <div class="signals-section">
+        <div class="signals-header">
+          <div class="signals-title">💰 Scalping Signals</div>
+          <div class="signals-filters">
+            <input type="text" id="searchCoin" class="filter-input" placeholder="Search coin...">
+            <select id="signalFilter" class="filter-select">
+              <option value="all">All Signals</option>
+              <option value="golden">Golden Only</option>
+              <option value="ultra-golden">Ultra Golden</option>
+              <option value="long">Long Only</option>
+              <option value="short">Short Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="signalsList" class="signals-list"></div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Analysis -->
+    <div class="right-panel">
+      <!-- KPI Overview -->
+      <div class="analysis-section">
+        <div class="analysis-title">📈 Performance Overview</div>
+        <div id="kpiGrid" class="kpi-grid"></div>
+      </div>
+
+      <!-- Market Overview -->
+      <div class="analysis-section">
+        <div class="analysis-title">🌍 Market Overview</div>
+        <div class="market-overview" id="marketOverview"></div>
+      </div>
+
+      <!-- BTC Analysis -->
+      <div class="analysis-section">
+        <div class="analysis-title">₿ BTC Market Structure</div>
+        <div class="market-overview" id="btcAnalysis"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Container -->
+<div id="notificationContainer"></div>
+
+<script>
+/* Binance-Style Daily Scalping Analyzer */
+try {
+
+/* -------------------- Core Utilities -------------------- */
+const DOM = sel => document.querySelector(sel);
+const fmt = (n, d = 4) => Number(n).toLocaleString('en-US', {maximumFractionDigits: d});
+const STORAGE_KEY = 'binance_scalping_analyzer_v1';
+
+// Enhanced logging
+function logLine(msg, type = 'info') {
+  const timestamp = new Date().toLocaleTimeString();
+  const log = DOM('#log');
+  if(log) {
+    log.innerText += `${timestamp} • ${msg}\n`;
+    log.scrollTop = log.scrollHeight;
+  }
+  
+  const statusDot = DOM('#statusDot');
+  const statusText = DOM('#statusText');
+  if(statusDot && statusText) {
+    statusDot.className = `status-dot ${type === 'error' ? 'error' : 'active'}`;
+    statusText.innerText = msg.substring(0, 40) + (msg.length > 40 ? '...' : '');
+  }
+  
+  console.log(`[${type.toUpperCase()}] ${msg}`);
+}
+
+/* -------------------- Technical Indicators -------------------- */
+function SMA(data, period) {
+  const result = [];
+  for(let i = 0; i < data.length; i++) {
+    if(i < period - 1) {
+      result.push(null);
+    } else {
+      const sum = data.slice(i - period + 1, i + 1).reduce((a, b) => a + b, 0);
+      result.push(sum / period);
+    }
+  }
+  return result;
+}
+
+function EMA(data, period) {
+  const result = [];
+  const k = 2 / (period + 1);
+  let ema = data[0];
+  result.push(ema);
+  
+  for(let i = 1; i < data.length; i++) {
+    ema = (data[i] - ema) * k + ema;
+    result.push(ema);
+  }
+  return result;
+}
+
+function RSI(closes, period = 14) {
+  const result = Array(closes.length).fill(null);
+  let gains = 0, losses = 0;
+  
+  for(let i = 1; i < closes.length; i++) {
+    const change = closes[i] - closes[i - 1];
+    const gain = Math.max(change, 0);
+    const loss = Math.max(-change, 0);
+    
+    if(i <= period) {
+      gains += gain;
+      losses += loss;
+      if(i === period) {
+        const rs = gains / Math.max(losses, 1e-9);
+        result[i] = 100 - 100 / (1 + rs);
+      }
+    } else {
+      gains = (gains * (period - 1) + gain) / period;
+      losses = (losses * (period - 1) + loss) / period;
+      const rs = gains / Math.max(losses, 1e-9);
+      result[i] = 100 - 100 / (1 + rs);
+    }
+  }
+  return result;
+}
+
+function ATR(highs, lows, closes, period = 14) {
+  const trs = [];
+  for(let i = 0; i < closes.length; i++) {
+    if(i === 0) {
+      trs.push(highs[i] - lows[i]);
+    } else {
+      const tr = Math.max(
+        highs[i] - lows[i],
+        Math.abs(highs[i] - closes[i - 1]),
+        Math.abs(lows[i] - closes[i - 1])
+      );
+      trs.push(tr);
+    }
+  }
+  return SMA(trs, period);
+}
+
+function ADX(highs, lows, closes, period = 14) {
+  const result = Array(closes.length).fill(null);
+  const plusDM = [];
+  const minusDM = [];
+  const tr = [];
+  
+  for(let i = 1; i < closes.length; i++) {
+    const highDiff = highs[i] - highs[i-1];
+    const lowDiff = lows[i-1] - lows[i];
+    
+    plusDM.push(highDiff > lowDiff && highDiff > 0 ? highDiff : 0);
+    minusDM.push(lowDiff > highDiff && lowDiff > 0 ? lowDiff : 0);
+    
+    const trueRange = Math.max(
+      highs[i] - lows[i],
+      Math.abs(highs[i] - closes[i-1]),
+      Math.abs(lows[i] - closes[i-1])
+    );
+    tr.push(trueRange);
+  }
+  
+  const smoothedPlusDM = EMA(plusDM, period);
+  const smoothedMinusDM = EMA(minusDM, period);
+  const smoothedTR = EMA(tr, period);
+  
+  for(let i = period; i < closes.length; i++) {
+    const plusDI = 100 * smoothedPlusDM[i-1] / smoothedTR[i-1];
+    const minusDI = 100 * smoothedMinusDM[i-1] / smoothedTR[i-1];
+    const dx = Math.abs(plusDI - minusDI) / (plusDI + minusDI) * 100;
+    
+    if(i === period) {
+      result[i] = dx;
+    } else {
+      result[i] = (result[i-1] * (period - 1) + dx) / period;
+    }
+  }
+  
+  return result;
+}
+
+function VWAP(highs, lows, closes, volumes) {
+  const result = [];
+  let cumPV = 0, cumV = 0;
+  
+  for(let i = 0; i < closes.length; i++) {
+    const typical = (highs[i] + lows[i] + closes[i]) / 3;
+    const vol = volumes[i] || 0;
+    cumPV += typical * vol;
+    cumV += vol;
+    result.push(cumV > 0 ? cumPV / cumV : null);
+  }
+  return result;
+}
+
+function BollingerBands(closes, period = 20, multiplier = 2) {
+  const middle = SMA(closes, period);
+  return closes.map((close, i) => {
+    if(i < period - 1) return null;
+    const slice = closes.slice(i - period + 1, i + 1);
+    const mean = middle[i];
+    const variance = slice.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / slice.length;
+    const std = Math.sqrt(variance);
+    return {
+      upper: mean + multiplier * std,
+      middle: mean,
+      lower: mean - multiplier * std,
+      width: (2 * multiplier * std) / mean
+    };
+  });
+}
+
+/* -------------------- Scalping-Specific Pattern Detection -------------------- */
+
+// Golden Cross for Scalping (faster periods)
+function detectScalpingGoldenCross(ema9, ema21) {
+  const signals = [];
+  for(let i = 1; i < ema9.length; i++) {
+    if(ema9[i] && ema21[i] && ema9[i-1] && ema21[i-1]) {
+      // Golden Cross
+      if(ema9[i] > ema21[i] && ema9[i-1] <= ema21[i-1]) {
+        const separation = (ema9[i] - ema21[i]) / ema21[i] * 100;
+        const strength = separation > 1 ? 5 : (separation > 0.5 ? 4 : 3);
+        signals.push({type: 'scalping_golden_cross', index: i, strength, direction: 'bullish', separation});
+      }
+      // Death Cross
+      else if(ema9[i] < ema21[i] && ema9[i-1] >= ema21[i-1]) {
+        const separation = (ema21[i] - ema9[i]) / ema21[i] * 100;
+        const strength = separation > 1 ? 5 : (separation > 0.5 ? 4 : 3);
+        signals.push({type: 'scalping_death_cross', index: i, strength, direction: 'bearish', separation});
+      }
+    }
+  }
+  return signals;
+}
+
+// Volume Spike Detection for Scalping
+function detectVolumeSpikes(volumes, lookback = 20) {
+  const signals = [];
+  
+  for(let i = lookback; i < volumes.length; i++) {
+    const avgVol = volumes.slice(i - lookback, i).reduce((a, b) => a + b, 0) / lookback;
+    const currentVol = volumes[i];
+    const volRatio = currentVol / avgVol;
+    
+    if(volRatio > 2.5) {
+      const strength = volRatio > 5 ? 6 : (volRatio > 3.5 ? 5 : 4);
+      signals.push({
+        type: 'volume_spike',
+        index: i,
+        strength,
+        volRatio,
+        avgVol
+      });
+    }
+  }
+  
+  return signals;
+}
+
+// Breakout Detection for Scalping
+function detectScalpingBreakouts(highs, lows, closes, volumes, lookback = 20) {
+  const signals = [];
+  
+  for(let i = lookback; i < closes.length - 1; i++) {
+    const recentHigh = Math.max(...highs.slice(i - lookback, i));
+    const recentLow = Math.min(...lows.slice(i - lookback, i));
+    const currentPrice = closes[i];
+    const avgVol = volumes.slice(i - 10, i).reduce((a, b) => a + b, 0) / 10;
+    const currentVol = volumes[i];
+    
+    // Bullish Breakout
+    if(currentPrice > recentHigh * 1.002 && currentVol > avgVol * 1.5) {
+      const strength = currentVol > avgVol * 2.5 ? 5 : 4;
+      signals.push({
+        type: 'bullish_breakout',
+        index: i,
+        strength,
+        direction: 'bullish',
+        breakoutLevel: recentHigh,
+        volConfirmation: true
+      });
+    }
+    
+    // Bearish Breakdown
+    if(currentPrice < recentLow * 0.998 && currentVol > avgVol * 1.5) {
+      const strength = currentVol > avgVol * 2.5 ? 5 : 4;
+      signals.push({
+        type: 'bearish_breakdown',
+        index: i,
+        strength,
+        direction: 'bearish',
+        breakoutLevel: recentLow,
+        volConfirmation: true
+      });
+    }
+  }
+  
+  return signals;
+}
+
+// Momentum Divergence for Scalping
+function detectScalpingDivergence(closes, rsi, lookback = 15) {
+  const signals = [];
+  
+  for(let i = lookback * 2; i < closes.length - 3; i++) {
+    const priceSlice = closes.slice(i - lookback, i);
+    const rsiSlice = rsi.slice(i - lookback, i).filter(v => v !== null);
+    
+    if(rsiSlice.length < lookback * 0.8) continue;
+    
+    const midPoint = Math.floor(lookback / 2);
+    const priceHigh1 = Math.max(...priceSlice.slice(0, midPoint));
+    const priceHigh2 = Math.max(...priceSlice.slice(midPoint));
+    const priceLow1 = Math.min(...priceSlice.slice(0, midPoint));
+    const priceLow2 = Math.min(...priceSlice.slice(midPoint));
+    
+    const rsiHigh1 = Math.max(...rsiSlice.slice(0, midPoint));
+    const rsiHigh2 = Math.max(...rsiSlice.slice(midPoint));
+    const rsiLow1 = Math.min(...rsiSlice.slice(0, midPoint));
+    const rsiLow2 = Math.min(...rsiSlice.slice(midPoint));
+    
+    // Bullish divergence (for scalping - more sensitive)
+    if(priceLow2 < priceLow1 * 0.995 && rsiLow2 > rsiLow1 * 1.03 && rsiLow2 < 45) {
+      const strength = rsiLow2 < 35 ? 5 : 4;
+      signals.push({
+        type: 'scalping_bullish_divergence',
+        index: i,
+        strength,
+        direction: 'bullish',
+        rsiLevel: rsiLow2
+      });
+    }
+    
+    // Bearish divergence (for scalping - more sensitive)
+    if(priceHigh2 > priceHigh1 * 1.005 && rsiHigh2 < rsiHigh1 * 0.97 && rsiHigh2 > 55) {
+      const strength = rsiHigh2 > 65 ? 5 : 4;
+      signals.push({
+        type: 'scalping_bearish_divergence',
+        index: i,
+        strength,
+        direction: 'bearish',
+        rsiLevel: rsiHigh2
+      });
+    }
+  }
+  
+  return signals;
+}
+
+/* -------------------- Leverage Calculation -------------------- */
+function calculateOptimalLeverage(data, volatility, adxValue, scalpingMode) {
+  const atrValue = data.atr[data.atr.length - 1];
+  const price = data.closes[data.closes.length - 1];
+  const atrPercent = (atrValue / price) * 100;
+  
+  let baseLeverage = 10;
+  let maxLeverage = parseInt(DOM('#maxLeverage').value) || 20;
+  
+  // Adjust based on volatility (ATR)
+  if(atrPercent < 1) {
+    baseLeverage = Math.min(maxLeverage, 25); // Low volatility = higher leverage
+  } else if(atrPercent < 2) {
+    baseLeverage = Math.min(maxLeverage, 15);
+  } else if(atrPercent < 3) {
+    baseLeverage = Math.min(maxLeverage, 10);
+  } else {
+    baseLeverage = Math.min(maxLeverage, 5); // High volatility = lower leverage
+  }
+  
+  // Adjust based on trend strength (ADX)
+  if(adxValue > 40) {
+    baseLeverage = Math.min(maxLeverage, baseLeverage * 1.2); // Strong trend = slightly higher leverage
+  } else if(adxValue < 20) {
+    baseLeverage = Math.max(3, baseLeverage * 0.7); // Weak trend = lower leverage
+  }
+  
+  // Adjust based on scalping mode
+  const modeMultipliers = {
+    'aggressive': 1.3,
+    'moderate': 1.0,
+    'conservative': 0.7
+  };
+  
+  baseLeverage *= modeMultipliers[scalpingMode] || 1.0;
+  
+  // Calculate safe and recommended leverage
+  const safeLeverage = Math.max(3, Math.floor(baseLeverage * 0.6));
+  const recommendedLeverage = Math.max(5, Math.floor(baseLeverage));
+  
+  return {
+    safe: Math.min(safeLeverage, maxLeverage),
+    recommended: Math.min(recommendedLeverage, maxLeverage),
+    maxSuggested: Math.min(Math.floor(baseLeverage * 1.5), maxLeverage),
+    atrPercent,
+    riskLevel: atrPercent > 3 ? 'HIGH' : (atrPercent > 2 ? 'MEDIUM' : 'LOW')
+  };
+}
+
+/* -------------------- Scalping Time Frame Analysis -------------------- */
+function analyzeOptimalTimeframe(data, scalpingMode) {
+  const adxValue = data.adx[data.adx.length - 1] || 20;
+  const atrValue = data.atr[data.atr.length - 1];
+  const price = data.closes[data.closes.length - 1];
+  const atrPercent = (atrValue / price) * 100;
+  
+  let primaryTF = '5m';
+  let confirmTF = '15m';
+  let exitTF = '1m';
+  let holdTime = '3-5 hours';
+  
+  // Adjust based on volatility and trend
+  if(atrPercent > 3 || adxValue > 40) {
+    // High volatility or strong trend - use longer timeframes
+    primaryTF = '15m';
+    confirmTF = '30m';
+    exitTF = '5m';
+    holdTime = '4-6 hours';
+  } else if(atrPercent < 1.5 && adxValue < 25) {
+    // Low volatility and weak trend - use shorter timeframes
+    primaryTF = '5m';
+    confirmTF = '15m';
+    exitTF = '1m';
+    holdTime = '2-4 hours';
+  }
+  
+  // Adjust based on scalping mode
+  if(scalpingMode === 'aggressive') {
+    holdTime = '2-4 hours';
+    exitTF = '1m';
+  } else if(scalpingMode === 'conservative') {
+    holdTime = '5-7 hours';
+    primaryTF = primaryTF === '5m' ? '15m' : '30m';
+  }
+  
+  return {
+    primary: primaryTF,
+    confirmation: confirmTF,
+    exit: exitTF,
+    holdTime,
+    reasoning: `Based on ${atrPercent.toFixed(1)}% ATR and ${adxValue.toFixed(1)} ADX`
+  };
+}
+
+/* -------------------- Enhanced Scalping Score Calculation -------------------- */
+function calculateScalpingScore(data, btcBias) {
+  const idx = data.closes.length - 2;
+  let score = 0;
+  let signals = [];
+  let confluence = [];
+  
+  // Get toggle states
+  const toggles = {
+    goldenCross: document.querySelector('[data-toggle="goldenCross"]').classList.contains('active'),
+    goldenPocket: document.querySelector('[data-toggle="goldenPocket"]').classList.contains('active'),
+    volumeFilter: document.querySelector('[data-toggle="volumeFilter"]').classList.contains('active'),
+    adxFilter: document.querySelector('[data-toggle="adxFilter"]').classList.contains('active')
+  };
+  
+  // 1. Scalping Golden Cross (EMA 9/21)
+  if(toggles.goldenCross) {
+    const goldenCross = detectScalpingGoldenCross(data.ema9, data.ema21);
+    for(const signal of goldenCross) {
+      if(signal.index >= idx - 3) {
+        if(signal.direction === 'bullish') {
+          score += signal.strength;
+          signals.push('Scalping Golden Cross');
+        } else {
+          score -= signal.strength;
+          signals.push('Scalping Death Cross');
+        }
+        confluence.push('EMA Cross');
+      }
+    }
+  }
+  
+  // 2. Volume Spikes
+  if(toggles.volumeFilter) {
+    const volumeSpikes = detectVolumeSpikes(data.volumes);
+    for(const spike of volumeSpikes) {
+      if(spike.index >= idx - 2) {
+        score += spike.strength;
+        signals.push(`Volume Spike (${spike.volRatio.toFixed(1)}x)`);
+        confluence.push('Volume');
+      }
+    }
+  }
+  
+  // 3. Breakout Detection
+  const breakouts = detectScalpingBreakouts(data.highs, data.lows, data.closes, data.volumes);
+  for(const breakout of breakouts) {
+    if(breakout.index >= idx - 2) {
+      if(breakout.direction === 'bullish') {
+        score += breakout.strength;
+        signals.push('Bullish Breakout');
+      } else {
+        score -= breakout.strength;
+        signals.push('Bearish Breakdown');
+      }
+      confluence.push('Breakout');
+    }
+  }
+  
+  // 4. Scalping Divergence
+  const divergence = detectScalpingDivergence(data.closes, data.rsi14);
+  for(const div of divergence) {
+    if(div.index >= idx - 5) {
+      if(div.direction === 'bullish') {
+        score += div.strength;
+        signals.push('Bullish Divergence');
+      } else {
+        score -= div.strength;
+        signals.push('Bearish Divergence');
+      }
+      confluence.push('Divergence');
+    }
+  }
+  
+  // 5. RSI Scalping Levels
+  const rsiValue = data.rsi14[idx];
+  if(rsiValue !== null) {
+    if(rsiValue < 35 && rsiValue > 25) {
+      score += 3;
+      signals.push('RSI Oversold (Scalping)');
+      confluence.push('RSI');
+    } else if(rsiValue > 65 && rsiValue < 75) {
+      score -= 3;
+      signals.push('RSI Overbought (Scalping)');
+      confluence.push('RSI');
+    }
+  }
+  
+  // 6. VWAP Position
+  if(data.vwap[idx]) {
+    const vwapDev = (data.closes[idx] - data.vwap[idx]) / data.vwap[idx] * 100;
+    if(Math.abs(vwapDev) > 0.5) {
+      if(vwapDev > 0) {
+        score += 2;
+        signals.push(`Above VWAP (+${vwapDev.toFixed(1)}%)`);
+      } else {
+        score -= 2;
+        signals.push(`Below VWAP (${vwapDev.toFixed(1)}%)`);
+      }
+      confluence.push('VWAP');
+    }
+  }
+  
+  // 7. Bollinger Bands Scalping
+  const bbVal = data.bb[idx];
+  if(bbVal) {
+    const price = data.closes[idx];
+    const bbPosition = (price - bbVal.lower) / (bbVal.upper - bbVal.lower);
+    
+    if(bbVal.width < 0.02) {
+      score += 3;
+      signals.push('BB Squeeze (Scalping)');
+      confluence.push('BB Squeeze');
+    }
+    
+    if(bbPosition > 0.8) {
+      score += 2;
+      signals.push('BB Upper Touch');
+      confluence.push('BB');
+    } else if(bbPosition < 0.2) {
+      score -= 2;
+      signals.push('BB Lower Touch');
+      confluence.push('BB');
+    }
+  }
+  
+  // 8. ADX Filter for Scalping
+  if(toggles.adxFilter) {
+    const adxValue = data.adx[idx] || 20;
+    if(adxValue < 15) {
+      score *= 0.4; // Very weak trend penalty
+      signals.push('Very Weak Trend');
+    } else if(adxValue > 30) {
+      score *= 1.3; // Strong trend bonus
+      signals.push('Strong Trend');
+    }
+  }
+  
+  // 9. BTC Correlation for Scalping
+  const btcWeight = 0.6; // Lower weight for scalping
+  if(btcBias.bias === 'bullish' && score > 0) {
+    const boost = btcWeight * 0.3;
+    score *= (1 + boost);
+    signals.push(`BTC Bullish (${btcBias.strength})`);
+    confluence.push('BTC');
+  } else if(btcBias.bias === 'bearish' && score < 0) {
+    const boost = btcWeight * 0.3;
+    score *= (1 + boost);
+    signals.push(`BTC Bearish (${btcBias.strength})`);
+    confluence.push('BTC');
+  }
+  
+  // 10. Market Filter Adjustments
+  const marketFilter = DOM('#marketFilter').value;
+  if(marketFilter === 'scalping-ready') {
+    const atrValue = data.atr[idx];
+    const price = data.closes[idx];
+    const atrPercent = (atrValue / price) * 100;
+    
+    if(atrPercent < 1.5 || atrPercent > 4) {
+      score *= 0.6; // Not ideal for scalping
+    } else {
+      score *= 1.2; // Good for scalping
+      signals.push('Scalping Ready');
+    }
+  }
+  
+  // Determine if Golden/Ultra Golden
+  const goldenThreshold = parseInt(DOM('#goldenThreshold').value) || 3;
+  const goldenCount = signals.filter(s => s.toLowerCase().includes('golden') || s.toLowerCase().includes('breakout') || s.toLowerCase().includes('spike')).length;
+  
+  const isGolden = goldenCount >= goldenThreshold || Math.abs(score) >= 8;
+  const isUltraGolden = goldenCount >= 5 && Math.abs(score) >= 12;
+  
+  if(isUltraGolden) {
+    score *= 1.5;
+  } else if(isGolden) {
+    score *= 1.3;
+  }
+  
+  return {
+    score: Math.round(score * 10) / 10,
+    signals,
+    confluence: [...new Set(confluence)],
+    confluenceCount: confluence.length,
+    isGolden,
+    isUltraGolden,
+    goldenCount
+  };
+}
+
+/* -------------------- Chart Management -------------------- */
+let chart = null;
+let candleSeries = null;
+let indicatorSeries = {};
+
+function initChart() {
+  try {
+    const chartEl = DOM('#chart');
+    if(!chartEl) return;
+    
+    chart = LightweightCharts.createChart(chartEl, {
+      width: chartEl.clientWidth,
+      height: chartEl.clientHeight,
+      layout: {
+        backgroundColor: '#0b0e11',
+        textColor: '#eaecef'
+      },
+      rightPriceScale: {
+        borderVisible: false,
+        scaleMargins: {
+          top: 0.1,
+          bottom: 0.1
+        }
+      },
+      timeScale: {
+        borderVisible: false,
+        timeVisible: true
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal
+      },
+      grid: {
+        vertLines: {
+          color: '#2b3139'
+        },
+        horzLines: {
+          color: '#2b3139'
+        }
+      }
+    });
+    
+    candleSeries = chart.addCandlestickSeries({
+      upColor: '#02c076',
+      downColor: '#f84960',
+      borderVisible: false,
+      wickUpColor: '#02c076',
+      wickDownColor: '#f84960'
+    });
+    
+    // Add indicators
+    indicatorSeries.ema9 = chart.addLineSeries({color: '#1890ff', lineWidth: 2});
+    indicatorSeries.ema21 = chart.addLineSeries({color: '#fcd535', lineWidth: 2});
+    indicatorSeries.vwap = chart.addLineSeries({color: '#ff8c00', lineWidth: 2});
+    indicatorSeries.bbUpper = chart.addLineSeries({color: '#b7bdc6', lineWidth: 1, lineStyle: 2});
+    indicatorSeries.bbMiddle = chart.addLineSeries({color: '#848e9c', lineWidth: 1, lineStyle: 2});
+    indicatorSeries.bbLower = chart.addLineSeries({color: '#b7bdc6', lineWidth: 1, lineStyle: 2});
+    
+    logLine('Chart initialized successfully');
+  } catch(e) {
+    logLine('Chart initialization error: ' + e.message, 'error');
+  }
+}
+
+function updateChart(data) {
+  if(!chart || !candleSeries) return;
+  
+  try {
+    // Update candlestick data
+    const candleData = data.times.map((time, i) => ({
+      time: Math.floor(time),
+      open: data.opens[i],
+      high: data.highs[i],
+      low: data.lows[i],
+      close: data.closes[i]
+    }));
+    candleSeries.setData(candleData);
+    
+    // Update indicators
+    if(data.ema9) {
+      const ema9Data = data.ema9.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      indicatorSeries.ema9.setData(ema9Data);
+    }
+    
+    if(data.ema21) {
+      const ema21Data = data.ema21.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      indicatorSeries.ema21.setData(ema21Data);
+    }
+    
+    if(data.vwap) {
+      const vwapData = data.vwap.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      indicatorSeries.vwap.setData(vwapData);
+    }
+    
+    if(data.bb) {
+      const bbUpper = data.bb.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val.upper} : null).filter(Boolean);
+      const bbMiddle = data.bb.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val.middle} : null).filter(Boolean);
+      const bbLower = data.bb.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val.lower} : null).filter(Boolean);
+      indicatorSeries.bbUpper.setData(bbUpper);
+      indicatorSeries.bbMiddle.setData(bbMiddle);
+      indicatorSeries.bbLower.setData(bbLower);
+    }
+    
+    // Add price lines for scalping levels
+    addScalpingPriceLines(data);
+    
+  } catch(e) {
+    logLine('Chart update error: ' + e.message, 'error');
+  }
+}
+
+function addScalpingPriceLines(data) {
+  if(!candleSeries) return;
+  
+  try {
+    // Clear existing price lines
+    if(candleSeries.removeAllPriceLines) {
+      candleSeries.removeAllPriceLines();
+    }
+    
+    if(data.entryPrice) {
+      let color = '#1890ff';
+      let title = 'ENTRY';
+      
+      if(data.isUltraGolden) {
+        color = '#fcd535';
+        title = '⭐⭐ ULTRA GOLDEN SCALP ⭐⭐';
+      } else if(data.isGolden) {
+        color = '#fcd535';
+        title = '⭐ GOLDEN SCALP ⭐';
+      }
+      
+      candleSeries.createPriceLine({
+        price: data.entryPrice,
+        color,
+        lineWidth: 3,
+        axisLabelVisible: true,
+        title
+      });
+    }
+    
+    if(data.sl) {
+      candleSeries.createPriceLine({
+        price: data.sl,
+        color: '#f84960',
+        lineWidth: 2,
+        axisLabelVisible: true,
+        title: `SL (${data.leverageInfo?.riskLevel || 'ADAPTIVE'})`
+      });
+    }
+    
+    if(data.tp1) {
+      candleSeries.createPriceLine({
+        price: data.tp1,
+        color: '#02c076',
+        lineWidth: 1,
+        title: `TP1 (${data.leverageInfo?.safe || 5}x)`
+      });
+    }
+    
+    if(data.tp2) {
+      candleSeries.createPriceLine({
+        price: data.tp2,
+        color: '#02c076',
+        lineWidth: 1,
+        title: `TP2 (${data.leverageInfo?.recommended || 10}x)`
+      });
+    }
+    
+  } catch(e) {
+    logLine('Price lines error: ' + e.message, 'error');
+  }
+}
+
+/* -------------------- Data Analysis -------------------- */
+async function analyzeSymbolForScalping(symbol, timeframe = '5m', limit = 200) {
+  try {
+    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${timeframe}&limit=${limit}`;
+    const response = await fetch(url);
+    
+    if(!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    
+    const rawData = await response.json();
+    if(!Array.isArray(rawData) || rawData.length < 50) {
+      return null;
+    }
+    
+    // Parse OHLCV data
+    const times = rawData.map(k => Math.floor(k[0] / 1000));
+    const opens = rawData.map(k => parseFloat(k[1]));
+    const highs = rawData.map(k => parseFloat(k[2]));
+    const lows = rawData.map(k => parseFloat(k[3]));
+    const closes = rawData.map(k => parseFloat(k[4]));
+    const volumes = rawData.map(k => parseFloat(k[5]));
+    
+    // Calculate scalping indicators
+    const ema9 = EMA(closes, 9);
+    const ema21 = EMA(closes, 21);
+    const rsi14 = RSI(closes, 14);
+    const atr = ATR(highs, lows, closes, 14);
+    const adx = ADX(highs, lows, closes, 14);
+    const vwap = VWAP(highs, lows, closes, volumes);
+    const bb = BollingerBands(closes, 20, 2);
+    
+    // Get BTC bias (simplified for scalping)
+    const btcBias = {bias: 'neutral', strength: 'moderate', score: 0};
+    
+    // Calculate scalping score
+    const analysisData = {
+      opens, highs, lows, closes, volumes,
+      ema9, ema21, rsi14, atr, adx, vwap, bb
+    };
+    
+    const scoreResult = calculateScalpingScore(analysisData, btcBias);
+    
+    // Apply market filters
+    const marketFilter = DOM('#marketFilter').value;
+    const minConfluence = parseInt(DOM('#minConfluence').value) || 5;
+    
+    if(scoreResult.confluenceCount < minConfluence) {
+      return null;
+    }
+    
+    // Signal determination for scalping
+    let signal = 'neutral';
+    if(scoreResult.isUltraGolden && Math.abs(scoreResult.score) >= 12) {
+      signal = scoreResult.score > 0 ? 'long' : 'short';
+    } else if(scoreResult.isGolden && Math.abs(scoreResult.score) >= 8) {
+      signal = scoreResult.score > 0 ? 'long' : 'short';
+    } else if(Math.abs(scoreResult.score) >= 5) {
+      signal = scoreResult.score > 0 ? 'long' : 'short';
+    }
+    
+    if(signal === 'neutral') return null;
+    
+    // Calculate scalping-specific metrics
+    const idx = closes.length - 2;
+    const entryPrice = closes[idx];
+    const scalpingMode = DOM('#scalpingMode').value;
+    
+    // Leverage calculation
+    const leverageInfo = calculateOptimalLeverage(analysisData, 'normal', adx[idx] || 20, scalpingMode);
+    
+    // Timeframe analysis
+    const timeframeInfo = analyzeOptimalTimeframe(analysisData, scalpingMode);
+    
+    // Risk management for scalping
+    const atrValue = atr[idx];
+    const riskMultiplier = scalpingMode === 'aggressive' ? 0.8 : (scalpingMode === 'conservative' ? 1.2 : 1.0);
+    
+    let sl, tp1, tp2;
+    if(signal === 'long') {
+      sl = entryPrice - (atrValue * riskMultiplier);
+      tp1 = entryPrice + (atrValue * 1.5);
+      tp2 = entryPrice + (atrValue * 2.5);
+    } else {
+      sl = entryPrice + (atrValue * riskMultiplier);
+      tp1 = entryPrice - (atrValue * 1.5);
+      tp2 = entryPrice - (atrValue * 2.5);
+    }
+    
+    // Calculate accuracy for scalping
+    let baseAccuracy = 55 + Math.abs(scoreResult.score) * 1.8;
+    
+    if(scoreResult.isUltraGolden) baseAccuracy += 25;
+    else if(scoreResult.isGolden) baseAccuracy += 15;
+    
+    baseAccuracy += scoreResult.confluenceCount * 1.2;
+    
+    const accuracy = Math.min(88, Math.max(45, baseAccuracy));
+    
+    return {
+      symbol,
+      timeframe,
+      times,
+      opens,
+      highs,
+      lows,
+      closes,
+      volumes,
+      ema9,
+      ema21,
+      rsi14,
+      atr,
+      adx,
+      vwap,
+      bb,
+      entryPrice,
+      sl,
+      tp1,
+      tp2,
+      signal,
+      score: scoreResult.score,
+      accuracy,
+      signals: scoreResult.signals,
+      confluence: scoreResult.confluence,
+      confluenceCount: scoreResult.confluenceCount,
+      isGolden: scoreResult.isGolden,
+      isUltraGolden: scoreResult.isUltraGolden,
+      leverageInfo,
+      timeframeInfo,
+      scalpingMode,
+      holdTime: timeframeInfo.holdTime
+    };
+    
+  } catch(e) {
+    logLine(`Analysis error for ${symbol}: ${e.message}`, 'error');
+    return null;
+  }
+}
+
+/* -------------------- UI Management -------------------- */
+const storeBySymbol = new Map();
+let isScanning = false;
+
+function renderSignalCard(data) {
+  if(data.signal === 'neutral') return;
+  
+  const container = DOM('#signalsList');
+  
+  // Remove existing card
+  const existingCard = container.querySelector(`[data-symbol="${data.symbol}"]`);
+  if(existingCard) {
+    existingCard.remove();
+  }
+  
+  const card = document.createElement('div');
+  
+  let cardClass = 'signal-card';
+  if(data.isUltraGolden) cardClass += ' ultra-golden';
+  else if(data.isGolden) cardClass += ' golden';
+  
+  card.className = cardClass;
+  card.setAttribute('data-symbol', data.symbol);
+  card.setAttribute('data-signal', data.signal);
+  
+  // Calculate RRR
+  const riskAmount = Math.abs(data.entryPrice - data.sl);
+  const reward1 = Math.abs(data.tp1 - data.entryPrice);
+  const reward2 = Math.abs(data.tp2 - data.entryPrice);
+  const rrr1 = riskAmount > 0 ? (reward1 / riskAmount).toFixed(1) : '0';
+  const rrr2 = riskAmount > 0 ? (reward2 / riskAmount).toFixed(1) : '0';
+  
+  card.innerHTML = `
+    <div class="signal-header">
+      <div class="signal-symbol">
+        ${data.symbol}
+        ${data.isUltraGolden ? '⭐⭐' : (data.isGolden ? '⭐' : '')}
+      </div>
+      <div class="signal-badges">
+        <span class="badge ${data.isUltraGolden ? 'ultra-golden' : (data.isGolden ? 'golden' : data.signal)}">
+          ${data.isUltraGolden ? 'ULTRA' : (data.isGolden ? 'GOLDEN' : data.signal.toUpperCase())}
+        </span>
+      </div>
+    </div>
+
+    <div class="signal-info">
+      <div class="info-item">
+        <div class="info-label">Entry</div>
+        <div class="info-value price">${fmt(data.entryPrice)}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Score</div>
+        <div class="info-value ${data.score > 0 ? 'positive' : 'negative'}">${data.score}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Accuracy</div>
+        <div class="info-value">${data.accuracy}%</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Confluence</div>
+        <div class="info-value">${data.confluenceCount}</div>
+      </div>
+    </div>
+
+    <div class="scalping-info">
+      <div class="scalping-title-small">⚡ Scalping Setup</div>
+      <div class="scalping-grid-small">
+        <div class="scalping-item">
+          <div class="scalping-label">Hold Time</div>
+          <div class="scalping-value">${data.holdTime}</div>
+        </div>
+        <div class="scalping-item">
+          <div class="scalping-label">Best TF</div>
+          <div class="scalping-value">${data.timeframeInfo.primary}</div>
+        </div>
+        <div class="scalping-item">
+          <div class="scalping-label">Risk</div>
+          <div class="scalping-value">${data.leverageInfo.riskLevel}</div>
+        </div>
+      </div>
+      
+      <div class="leverage-info">
+        <div class="leverage-item">
+          <div class="leverage-label">Safe Leverage</div>
+          <div class="leverage-value leverage-safe">${data.leverageInfo.safe}x</div>
+        </div>
+        <div class="leverage-item">
+          <div class="leverage-label">Recommended</div>
+          <div class="leverage-value leverage-recommended">${data.leverageInfo.recommended}x</div>
+        </div>
+        <div class="leverage-item">
+          <div class="leverage-label">Max Suggested</div>
+          <div class="leverage-value">${data.leverageInfo.maxSuggested}x</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="signal-info">
+      <div class="info-item">
+        <div class="info-label">Stop Loss</div>
+        <div class="info-value negative">${fmt(data.sl)}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">TP1 (${rrr1}:1)</div>
+        <div class="info-value positive">${fmt(data.tp1)}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">TP2 (${rrr2}:1)</div>
+        <div class="info-value positive">${fmt(data.tp2)}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Mode</div>
+        <div class="info-value">${data.scalpingMode.toUpperCase()}</div>
+      </div>
+    </div>
+
+    <div style="font-size: 11px; color: var(--text-muted); margin: 8px 0;">
+      Signals: ${data.signals.slice(0, 3).join(', ')}${data.signals.length > 3 ? '...' : ''}
+    </div>
+
+    <div class="action-buttons">
+      <button class="action-btn view-chart" data-symbol="${data.symbol}">📊 Chart</button>
+      <a class="action-btn" href="https://www.tradingview.com/chart/?symbol=BINANCE:${data.symbol}" target="_blank">📈 TV</a>
+      <a class="action-btn" href="https://www.binance.com/en/futures/${data.symbol}" target="_blank">🔗 Trade</a>
+      <button class="action-btn copy-signal" data-symbol="${data.symbol}">📋 Copy</button>
+    </div>
+  `;
+  
+  container.appendChild(card);
+  
+  // Event listeners
+  card.querySelector('.view-chart').onclick = () => {
+    updateChart(data);
+    DOM('#chartSymbol').innerText = `${data.symbol} • ${data.timeframe.toUpperCase()} • ${data.signal.toUpperCase()} ${data.isUltraGolden ? '⭐⭐' : (data.isGolden ? '⭐' : '')}`;
+  };
+  
+  card.querySelector('.copy-signal').onclick = () => {
+    copySignalToClipboard(data);
+  };
+  
+  // Click to select
+  card.onclick = (e) => {
+    if(e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+    
+    document.querySelectorAll('.signal-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    
+    updateChart(data);
+    DOM('#chartSymbol').innerText = `${data.symbol} • ${data.timeframe.toUpperCase()} • ${data.signal.toUpperCase()} ${data.isUltraGolden ? '⭐⭐' : (data.isGolden ? '⭐' : '')}`;
+  };
+}
+
+function copySignalToClipboard(data) {
+  const text = `
+🚀 ${data.symbol} Scalping Signal ${data.isUltraGolden ? '⭐⭐ ULTRA GOLDEN' : (data.isGolden ? '⭐ GOLDEN' : '')}
+
+📊 Signal: ${data.signal.toUpperCase()}
+💯 Score: ${data.score}
+🎯 Accuracy: ${data.accuracy}%
+⚡ Mode: ${data.scalpingMode.toUpperCase()}
+
+💰 Entry: ${fmt(data.entryPrice)}
+🛑 Stop Loss: ${fmt(data.sl)}
+🎯 TP1: ${fmt(data.tp1)} (${((Math.abs(data.tp1 - data.entryPrice) / Math.abs(data.entryPrice - data.sl))).toFixed(1)}:1)
+🎯 TP2: ${fmt(data.tp2)} (${((Math.abs(data.tp2 - data.entryPrice) / Math.abs(data.entryPrice - data.sl))).toFixed(1)}:1)
+
+⚡ Scalping Setup:
+• Hold Time: ${data.holdTime}
+• Best Timeframe: ${data.timeframeInfo.primary}
+• Risk Level: ${data.leverageInfo.riskLevel}
+
+🔧 Leverage Recommendations:
+• Safe: ${data.leverageInfo.safe}x
+• Recommended: ${data.leverageInfo.recommended}x
+• Max Suggested: ${data.leverageInfo.maxSuggested}x
+
+📈 Confluence (${data.confluenceCount}): ${data.confluence.join(', ')}
+🔍 Signals: ${data.signals.join(', ')}
+
+🔗 Trade: https://www.binance.com/en/futures/${data.symbol}
+📊 Chart: https://www.tradingview.com/chart/?symbol=BINANCE:${data.symbol}
+  `.trim();
+  
+  navigator.clipboard.writeText(text).then(() => {
+    showNotification('Signal copied to clipboard!', 'success');
+  }).catch(() => {
+    showNotification('Copy failed', 'error');
+  });
+}
+
+function updateKPIs() {
+  const kpiGrid = DOM('#kpiGrid');
+  if(!kpiGrid) return;
+  
+  const signals = Array.from(storeBySymbol.values());
+  const total = signals.length;
+  const longSignals = signals.filter(d => d.signal === 'long').length;
+  const shortSignals = signals.filter(d => d.signal === 'short').length;
+  const goldenSignals = signals.filter(d => d.isGolden).length;
+  const ultraGoldenSignals = signals.filter(d => d.isUltraGolden).length;
+  const avgAccuracy = total > 0 ? 
+    signals.reduce((sum, d) => sum + d.accuracy, 0) / total : 0;
+  
+  kpiGrid.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-value">${total}</div>
+      <div class="kpi-label">Total Signals</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">${longSignals}</div>
+      <div class="kpi-label">Long Signals</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">${shortSignals}</div>
+      <div class="kpi-label">Short Signals</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value golden">${goldenSignals}</div>
+      <div class="kpi-label">Golden Signals</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value golden">${ultraGoldenSignals}</div>
+      <div class="kpi-label">Ultra Golden</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">${avgAccuracy.toFixed(1)}%</div>
+      <div class="kpi-label">Avg Accuracy</div>
+    </div>
+  `;
+}
+
+function showNotification(message, type = 'info') {
+  const container = DOM('#notificationContainer');
+  if(!container) return;
+  
+  const notif = document.createElement('div');
+  notif.className = `notification ${type}`;
+  notif.textContent = message;
+  container.appendChild(notif);
+  
+  setTimeout(() => {
+    notif.remove();
+  }, 5000);
+}
+
+function applyFilters() {
+  const signalFilter = DOM('#signalFilter').value;
+  const searchTerm = DOM('#searchCoin').value.toLowerCase();
+  
+  document.querySelectorAll('.signal-card').forEach(card => {
+    const symbol = card.getAttribute('data-symbol').toLowerCase();
+    const signal = card.getAttribute('data-signal');
+    const isGolden = card.classList.contains('golden');
+    const isUltraGolden = card.classList.contains('ultra-golden');
+    
+    let show = true;
+    
+    if(signalFilter === 'ultra-golden' && !isUltraGolden) show = false;
+    else if(signalFilter === 'golden' && !isGolden) show = false;
+    else if(signalFilter !== 'all' && signalFilter !== 'golden' && signalFilter !== 'ultra-golden' && signal !== signalFilter) show = false;
+    
+    if(searchTerm && !symbol.includes(searchTerm)) show = false;
+    
+    card.style.display = show ? 'block' : 'none';
+  });
+}
+
+/* -------------------- Main Scanning Logic -------------------- */
+async function startScalpingScan() {
+  if(isScanning) return;
+  
+  try {
+    isScanning = true;
+    DOM('#startBtn').disabled = true;
+    logLine('Starting scalping analysis...', 'active');
+    
+    // Clear previous results
+    DOM('#signalsList').innerHTML = '';
+    storeBySymbol.clear();
+    
+    const primaryTf = DOM('#primaryTf').value;
+    const topN = parseInt(DOM('#topN').value) || 30;
+    const minVolume = parseInt(DOM('#minVolume').value) || 50000000;
+    
+    // Fetch top symbols
+    logLine('Fetching market data...');
+    const tickerResponse = await fetch('https://fapi.binance.com/fapi/v1/ticker/24hr');
+    if(!tickerResponse.ok) throw new Error('Failed to fetch tickers');
+    
+    const tickers = await tickerResponse.json();
+    const usdtPairs = tickers
+      .filter(t => t.symbol.endsWith('USDT') && parseFloat(t.quoteVolume) > minVolume)
+      .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+      .slice(0, topN);
+    
+    logLine(`Analyzing ${usdtPairs.length} symbols for scalping opportunities...`);
+    
+    let processed = 0;
+    let goldenFound = 0;
+    let ultraGoldenFound = 0;
+    
+    for(const ticker of usdtPairs) {
+      if(!isScanning) break;
+      
+      try {
+        const symbol = ticker.symbol;
+        logLine(`Analyzing ${symbol} (${++processed}/${usdtPairs.length})`);
+        
+        const analysis = await analyzeSymbolForScalping(symbol, primaryTf);
+        
+        if(!analysis) continue;
+        
+        storeBySymbol.set(symbol, analysis);
+        renderSignalCard(analysis);
+        updateKPIs();
+        
+        if(analysis.isUltraGolden) {
+          ultraGoldenFound++;
+          showNotification(`⭐⭐ ULTRA GOLDEN SCALP: ${symbol} ${analysis.signal.toUpperCase()}!`, 'golden');
+        } else if(analysis.isGolden) {
+          goldenFound++;
+          showNotification(`⭐ GOLDEN SCALP: ${symbol} ${analysis.signal.toUpperCase()}!`, 'golden');
+        }
+        
+        // Rate limiting
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+      } catch(e) {
+        logLine(`Error analyzing ${ticker.symbol}: ${e.message}`, 'error');
+      }
+    }
+    
+    logLine(`Scalping analysis complete. Found ${storeBySymbol.size} signals (${goldenFound} golden, ${ultraGoldenFound} ultra golden).`);
+    
+  } catch(e) {
+    logLine(`Scan error: ${e.message}`, 'error');
+  } finally {
+    isScanning = false;
+    DOM('#startBtn').disabled = false;
+    const statusDot = DOM('#statusDot');
+    if(statusDot) statusDot.className = 'status-dot';
+  }
+}
+
+function stopScan() {
+  isScanning = false;
+  logLine('Scalping scan stopped');
+  DOM('#startBtn').disabled = false;
+}
+
+/* -------------------- Event Listeners -------------------- */
+function initEventListeners() {
+  DOM('#startBtn').addEventListener('click', startScalpingScan);
+  DOM('#stopBtn').addEventListener('click', stopScan);
+  
+  DOM('#clearBtn').addEventListener('click', () => {
+    if(confirm('Clear all signals?')) {
+      DOM('#signalsList').innerHTML = '';
+      storeBySymbol.clear();
+      updateKPIs();
+      showNotification('Signals cleared', 'success');
+    }
+  });
+  
+  DOM('#exportBtn').addEventListener('click', () => {
+    const data = {
+      signals: Array.from(storeBySymbol.entries()),
+      timestamp: new Date().toISOString(),
+      version: 'binance_scalping_v1'
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `scalping-signals-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    showNotification('Data exported successfully', 'success');
+  });
+  
+  DOM('#signalFilter').addEventListener('change', applyFilters);
+  DOM('#searchCoin').addEventListener('input', applyFilters);
+  
+  // Toggle switches
+  document.querySelectorAll('.toggle-switch').forEach(toggle => {
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('active');
+    });
+  });
+  
+  // Chart timeframe buttons
+  document.querySelectorAll('.chart-btn[data-tf]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.chart-btn[data-tf]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // Here you would reload chart with new timeframe
+      const tf = btn.getAttribute('data-tf');
+      logLine(`Switched to ${tf} timeframe`);
+    });
+  });
+  
+  DOM('#fullscreenBtn').addEventListener('click', () => {
+    const chartContainer = DOM('.chart-container');
+    if(chartContainer.requestFullscreen) {
+      chartContainer.requestFullscreen();
+    }
+  });
+}
+
+/* -------------------- Initialization -------------------- */
+function init() {
+  try {
+    logLine('Initializing Binance-Style Scalping Analyzer...');
+    
+    initChart();
+    initEventListeners();
+    updateKPIs();
+    
+    logLine('Scalping analyzer ready for daily trading (3-7 hours)');
+    
+    // Set status to ready
+    const statusDot = DOM('#statusDot');
+    const statusText = DOM('#statusText');
+    if(statusDot && statusText) {
+      statusDot.className = 'status-dot';
+      statusText.innerText = 'Ready for Scalping';
+    }
+    
+  } catch(e) {
+    logLine(`Initialization error: ${e.message}`, 'error');
+  }
+}
+
+// Start when DOM is loaded
+if(document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+} catch(e) {
+  console.error('Fatal error:', e);
+  const log = document.getElementById('log');
+  if(log) log.innerText += `FATAL ERROR: ${e.message}\n`;
+}
+</script>
+
+</body>
+</html>
